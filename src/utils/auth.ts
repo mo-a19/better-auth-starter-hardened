@@ -59,7 +59,7 @@ export async function createUser(data: {
   email: string;
   password: string;
   role?: "user" | "admin" | ("user" | "admin")[];
-  data?: Record<string, any>;
+  data?: Record<string, unknown>;
   autoVerify?: boolean;
 }) {
   const { autoVerify, ...userData } = data;
