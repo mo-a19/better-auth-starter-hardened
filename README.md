@@ -1,161 +1,75 @@
-# Zexa Auth Starter
+# Better Auth Starter (hardened)
 
-A modern, production-ready Next.js boilerplate with comprehensive authentication, admin dashboard, and user management features. Built by Zexa for rapid application development.
+Sign-up, login and an admin area for managing users. Built with Next.js 16, Better Auth, Drizzle ORM, PostgreSQL and Tailwind CSS.
 
-## ✨ Features
+This version fixes problems found while reviewing [zexahq/better-auth-starter](https://github.com/zexahq/better-auth-starter), and adds tests.
 
-### 🔐 Authentication
-- **Email & Password Authentication** with email verification
-- **Session Management** with secure token handling
-- **Account Linking** support
-- **Role-based Access Control** (Admin, User roles)
+## What was fixed
 
-### 👥 User Management
-- **User Registration & Login** with form validation
-- **Email Verification** system
-- **Profile Management**
-- **User Banning/Unbanning** with expiration dates
-- **Session Revocation** for security
+| Problem | Now |
+|---|---|
+| The login form went around the limit on login attempts, so passwords could be guessed freely | It uses the normal sign-in route, where the limit applies in production |
+| Any invented cookie opened the dashboard | The page checks the session in the database |
+| An expired cookie locked people out of the login page | They can sign in again |
+| Password rules were checked in the form only | The server applies them to sign-up, reset, change and admin actions |
+| There was no way to reset a forgotten password | Added, with links that work once and sign out other devices |
+| The last admin could remove their own admin role | Refused |
+| There was no way to make the first admin | `pnpm make-admin you@example.com` |
+| The user list loaded every session and account in the database | It loads only the people on the page |
+| Only one filter worked at a time, and odd values caused errors | Filters work together, and wrong values use a safe default |
+| Dialogs closed before the action finished, so the table showed old data | They wait, and stay open if the action fails |
+| Failed emails were ignored | They are reported as errors |
+| Google and GitHub buttons appeared without being set up | They appear only when configured |
+| `lint`, `db:migrate` with `.env.local`, and npm itself did not work | They work |
 
-### 🛡️ Admin Dashboard
-- **User Management Interface** - View, edit, ban/unban users
-- **Role Assignment** - Manage user permissions
-- **User Actions** - Delete users, revoke sessions
-- **Responsive Admin UI** with modern design
+## Run it
 
-**Admin Panel**
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/be71d4d2-abde-4acc-93a0-29041940b9ad" />
+Needs Node.js 20.19 or newer and [pnpm](https://pnpm.io). Docker is not needed.
 
-
-### 🎨 UI/UX
-- **Modern Design System** with Tailwind CSS
-- **Responsive Layout** for all devices
-- **Component Library** with Radix UI primitives
-- **Form Validation** with React Hook Form + Zod
-- **Toast Notifications** for user feedback
-
-## 🛠️ Tech Stack
-
-- **Framework:** Next.js 16 with App Router
-- **Authentication:** Better Auth
-- **Database:** PostgreSQL with Drizzle ORM
-- **Styling:** Tailwind CSS
-- **UI Components:** Radix UI
-- **Form Handling:** React Hook Form
-- **Validation:** Zod
-- **Email:** Resend
-- **TypeScript:** Full type safety
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-- Node.js 18+ 
-- PostgreSQL database
-- Resend account (for email functionality)
-
-### Installation
-
-1. **Clone the repository**
-    ```bash
-    git clone <repository-url>
-    cd zexa-auth-starter
-    ```
-
-2. **Install dependencies**
-    ```bash
-    pnpm install
-    ```
-
-3. **Environment Setup**
-
-   Copy the `.env.example` file to `.env.local` and fill in the values.
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-4. **Database Setup**
-    ```bash
-    # Generate and run migrations
-    pnpm db:generate
-    pnpm db:migrate
-    ```
-
-5. **Start Development Server**
-    ```bash
-    pnpm dev
-    ```
-
-Visit `http://localhost:3000` to see your application!
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                    # Next.js App Router
-│   ├── admin/             # Admin dashboard pages
-│   ├── api/               # API routes
-│   ├── auth/              # Authentication pages
-│   └── dashboard/         # User dashboard
-├── components/            # React components
-│   ├── admin/            # Admin-specific components
-│   ├── auth/             # Authentication forms
-│   ├── landing/          # Landing page components
-│   └── ui/               # Reusable UI components
-├── db/                   # Database configuration
-├── lib/                  # Utility libraries
-└── utils/                # Helper functions
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm db:local
 ```
 
-## 🔧 Available Scripts
+`db:local` starts a local PostgreSQL, creates the tables and prints its `DATABASE_URL`. Copy that into `.env.local` and set `BETTER_AUTH_SECRET`. Then, in a second terminal:
 
-- `pnpm dev` - Start development server with Turbopack
-- `pnpm build` - Build for production
-- `pnpm start` - Start production server
-- `pnpm lint` - Run ESLint
-- `pnpm db:generate` - Generate database migrations
-- `pnpm db:migrate` - Run database migrations
-- `pnpm db:push` - Push database migrations to the database
-- `pnpm db:studio` - Open the Drizzle ORM Studio
+```bash
+pnpm dev
+```
 
-## 🔑 Key Features Explained
+Open http://localhost:3000 and register. Without a Resend key, the confirmation link is printed in the terminal. To open the admin area:
 
-### Authentication Flow
-1. **Registration:** Users sign up with email/password
-2. **Email Verification:** Automated email verification process
-3. **Login:** Secure session-based authentication
+```bash
+pnpm make-admin you@example.com
+```
 
-### Admin Features
-- **User Management:** Full CRUD operations on user accounts
-- **Role Management:** Assign and modify user roles
-- **Security Actions:** Ban users, revoke sessions, delete accounts
-- **Audit Trail:** Track user actions and changes
+With your own PostgreSQL, set `DATABASE_URL` and run `pnpm db:migrate` instead of `db:local`.
 
-## 🚀 Deployment
+## Settings
 
-### Vercel (Recommended)
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Add environment variables in Vercel dashboard
-4. Deploy!
+| Name | Needed | Meaning |
+|---|---|---|
+| `DATABASE_URL` | Yes | PostgreSQL address |
+| `BETTER_AUTH_SECRET` | Yes | A long random text |
+| `BETTER_AUTH_URL` | Yes | Public address of the app |
+| `RESEND_API_KEY`, `EMAIL_FROM` | In production | Sends the emails through Resend |
+| `GOOGLE_*`, `GITHUB_*` | No | Social sign-in |
 
-## 🤝 Contributing
+## Checks
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```bash
+pnpm lint && pnpm typecheck && pnpm test && pnpm build
+```
 
-## 📄 License
+The tests run the real sign-in code on a real PostgreSQL engine (PGlite) in memory. Only the email sending is replaced.
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## Limits
 
-## 🙋 Support
+- Google and GitHub sign-in and real email sending were not tested, because they need private accounts.
+- The limit on login attempts is kept in memory, so it is not shared between several servers.
+- Two admins who remove each other at the same moment could still leave no admin. `make-admin` repairs that.
 
-For support and questions:
-- Create an issue in this repository
-- Contact Zexa team
+## License
 
----
-
-**Built with ❤️ by Zexa**
-
-Ready to build something amazing? Get started with Zexa Auth Starter today!
+[MIT](LICENSE). Based on [better-auth-starter](https://github.com/zexahq/better-auth-starter).
