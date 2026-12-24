@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -15,7 +15,8 @@ import {
 interface ConfirmationDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  /** Return false when the action failed, to keep the dialog open. */
+  onConfirm: () => Promise<boolean>;
   title: string;
   description: string;
   confirmText?: string;
@@ -35,14 +36,19 @@ export function ConfirmationDialog({
   confirmVariant = "default",
   children,
 }: ConfirmationDialogProps) {
-  const handleConfirm = () => {
-    onConfirm();
-    onClose();
+  const [isPending, setIsPending] = useState(false);
+
+  const handleConfirm = async (event: MouseEvent) => {
+    event.preventDefault(); // the dialog closes only after the action is done
+    if (isPending) return;
+    setIsPending(true);
+    const succeeded = await onConfirm();
+    setIsPending(false);
+    if (succeeded) onClose();
   };
 
-  // Fixed to handle state changes properly
   const handleOpenChange = (open: boolean) => {
-    if (!open && isOpen) {
+    if (!open && isOpen && !isPending) {
       onClose();
     }
   };
@@ -56,9 +62,12 @@ export function ConfirmationDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onClose}>{cancelText}</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {cancelText}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={handleConfirm}
+            disabled={isPending}
             className={
               confirmVariant === "destructive"
                 ? "bg-destructive text-white hover:bg-destructive/90"

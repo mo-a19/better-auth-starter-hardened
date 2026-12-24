@@ -31,13 +31,13 @@ const Navbar = () => {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Image
                 src="/logo.png"
-                alt="Zexa Logo"
+                alt=""
                 width={24}
                 height={24}
                 className="h-6 w-6 object-contain"
               />
             </div>
-            <span className="font-bold text-xl">Zexa Better Auth Starter</span>
+            <span className="font-bold text-xl">Better Auth Starter</span>
           </Link>
 
           {/* Navigation Links */}

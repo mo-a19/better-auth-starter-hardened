@@ -54,7 +54,11 @@ import {
 import { UserAddDialog } from "./user-add-dialog";
 
 // Fetcher function for SWR
-const fetcher = (url: string) => fetch(url).then((res) => res.json());
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Failed to load users");
+  return res.json();
+};
 
 // Helper function to render account icons
 const getAccountIcon = (account: string) => {
@@ -423,9 +427,7 @@ export function UsersTable() {
                             {user.name}
                           </span>
                           <span className="text-xs text-muted-foreground">
-                            {user.email.replace(/^[^@]+/, (match) =>
-                              "*".repeat(match.length),
-                            )}
+                            {user.email}
                           </span>
                         </div>
                       </div>

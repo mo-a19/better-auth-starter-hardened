@@ -24,10 +24,12 @@ export function UserDeleteDialog({
       setIsLoading(true);
       await deleteUser(user.id);
       toast.success(`${user.name || user.email} has been deleted.`);
+      return true;
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+      return false;
     } finally {
       setIsLoading(false);
     }

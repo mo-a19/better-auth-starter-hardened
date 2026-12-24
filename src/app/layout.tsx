@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Zexa Better Auth",
+  title: "Better Auth Starter",
   description: "A Next.js boilerplate for building web applications",
 };
 

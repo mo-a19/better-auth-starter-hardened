@@ -46,7 +46,6 @@ export function UserAddDialog({
           : "User created successfully. Verification email sent.",
       );
       onSuccess?.();
-      onClose();
       // Reset form
       setFormData({
         name: "",
@@ -55,10 +54,12 @@ export function UserAddDialog({
         role: "user",
         autoVerify: false,
       });
+      return true;
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+      return false;
     } finally {
       setIsLoading(false);
     }

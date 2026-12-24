@@ -9,7 +9,8 @@ import React, { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginUser } from "../../app/auth/login/action";
+import { authClient } from "@/lib/auth-client";
+import { DEFAULT_LOGIN_REDIRECT } from "@/lib/config";
 import { FormSuccess, FormError } from "../ui/form-messages";
 
 const schema = z.object({
@@ -42,13 +43,15 @@ const LoginForm = () => {
 
   const onSubmit = async (data: FormData) => {
     setFormState({});
-    const result = await loginUser(data);
-    if (result.success) {
-      setFormState({ success: result.success.reason });
-      router.push("/dashboard");
-    } else if (result.error) {
-      setFormState({ error: result.error.reason });
+    // Goes through /api/auth, where the limit on login attempts applies.
+    const { error } = await authClient.signIn.email(data);
+    if (error) {
+      setFormState({ error: error.message || "Something went wrong." });
+      return;
     }
+    setFormState({ success: "Login successful" });
+    router.push(DEFAULT_LOGIN_REDIRECT);
+    router.refresh();
   };
 
   return (
@@ -88,7 +91,7 @@ const LoginForm = () => {
             onClick={toggleVisibility}
             aria-label={isVisible ? "Hide password" : "Show password"}
             aria-pressed={isVisible}
-            aria-controls="password"
+            aria-controls={id}
           >
             {isVisible ? (
               <EyeOffIcon size={16} aria-hidden="true" />

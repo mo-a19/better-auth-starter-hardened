@@ -8,12 +8,12 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Shield, Users, Mail, Settings, Code } from "lucide-react";
+import { Shield, Mail, Settings, Code } from "lucide-react";
 import Link from "next/link";
 
 const DashboardPage = () => {
   const techStack = [
-    "Next.js 15",
+    "Next.js 16",
     "Better Auth",
     "PostgreSQL",
     "Drizzle ORM",
@@ -47,16 +47,6 @@ const DashboardPage = () => {
                 className="h-auto p-4 flex-col gap-2"
                 asChild
               >
-                <Link href="/auth/register">
-                  <Users className="h-5 w-5" />
-                  <span>Create Account</span>
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto p-4 flex-col gap-2"
-                asChild
-              >
                 <Link href="/admin">
                   <Shield className="h-5 w-5" />
                   <span>Admin Panel</span>
@@ -80,7 +70,10 @@ const DashboardPage = () => {
                 className="h-auto p-4 flex-col gap-2"
                 asChild
               >
-                <Link href="https://github.com/zexahq/better-auth-starter" target="_blank">
+                <Link
+                  href="https://github.com/zexahq/better-auth-starter"
+                  target="_blank"
+                >
                   <Mail className="h-5 w-5" />
                   <span>Documentation</span>
                 </Link>

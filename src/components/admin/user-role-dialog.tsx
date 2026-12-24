@@ -35,10 +35,12 @@ export function UserRoleDialog({ user, isOpen, onClose }: UserRoleDialogProps) {
       await updateUserRole(user.id, selectedRole);
       toast.success(`User role updated to ${selectedRole}`);
       onClose();
+      return true;
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+      return false;
     } finally {
       setIsLoading(false);
     }

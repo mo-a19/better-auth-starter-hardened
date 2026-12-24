@@ -24,10 +24,12 @@ export function UserUnbanDialog({
       setIsLoading(true);
       await unbanUser(user.id);
       toast.success(`${user.name || user.email} has been unbanned.`);
+      return true;
     } catch (error) {
-      if (error instanceof Error) {
-        toast.error(error.message);
-      }
+      toast.error(
+        error instanceof Error ? error.message : "Something went wrong",
+      );
+      return false;
     } finally {
       setIsLoading(false);
     }

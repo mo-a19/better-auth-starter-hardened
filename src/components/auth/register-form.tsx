@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import PasswordInput from "./password-input";
 import { registerSchema } from "@/lib/schemas";
-import { registerUser } from "@/app/auth/register/action";
+import { authClient } from "@/lib/auth-client";
+import { DEFAULT_LOGIN_REDIRECT } from "@/lib/config";
 import { FormSuccess, FormError } from "../ui/form-messages";
 
 const RegisterForm = () => {
@@ -29,12 +30,17 @@ const RegisterForm = () => {
 
   const onSubmit = async (data: import("../../lib/schemas").RegisterSchema) => {
     setFormState({});
-    const result = await registerUser(data);
-    if (result.success) {
-      setFormState({ success: result.success.reason });
-    } else if (result.error) {
-      setFormState({ error: result.error.reason });
+    const { error } = await authClient.signUp.email({
+      ...data,
+      callbackURL: DEFAULT_LOGIN_REDIRECT,
+    });
+    if (error) {
+      setFormState({ error: error.message || "Something went wrong." });
+      return;
     }
+    setFormState({
+      success: "Almost done! Check your email to confirm your account.",
+    });
   };
 
   return (
